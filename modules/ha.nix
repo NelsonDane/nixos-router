@@ -33,6 +33,19 @@ in
       };
     };
 
+    services.mosquitto = {
+      enable = true;
+      listeners = [
+        {
+          port = 1883;
+          users.mqtt = {
+            acl = [ "readwrite #" ];
+            hashedPassword = "$7$1000$OXz5xnmYq8HQK24g/6GigWWld+8HaqLuG3T9o4KBK5EJ4n7G80cjHnFJokE/98e0/MGhQv8mo6g6q/Kq2+oWmQ==$sBWt01XxlYyvNH6SMXPkkfVSV+lk581rjZiZ228pWrUoPVeuWc9ZdmijioZ1pspTwKoMEWQy/49ADvz81QgFAw==";
+          };
+        }
+      ];
+    };
+
     persistence.extraDirectories = [
       ha-config-dir
       "/var/lib/bluetooth"
