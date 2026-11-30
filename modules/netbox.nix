@@ -11,7 +11,7 @@
 
     persistence.extraDirectories = [
       "/var/lib/netbox"
-      "/var/lib/postgressql"
+      "/var/lib/postgresql"
       "/var/lib/redis-netbox"
     ];
   };
