@@ -27,6 +27,11 @@
           PublicKey = "JLEvAKIRz3A+X+olo2Q7S7/kSI/0vddr8by8j9iK3yM=";
           AllowedIPs = [ "10.0.5.11/32" ];
         }
+        {
+          # Josh
+          PublicKey = "kKjBTa+1PWs+zeeZ/C7hPUSzjzPp82zppxLHhpFzMxU=";
+          AllowedIPs = [ "10.0.5.20/32" ];
+        }
       ];
     };
 
