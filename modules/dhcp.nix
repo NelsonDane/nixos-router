@@ -50,15 +50,15 @@
               }
             ];
             reservations = [
-              # TP-Link Switch
-              # {
-              #   hw-address = "34:60:f9:06:77:c8";
-              #   ip-address = "10.0.2.2";
-              # }
               # Desktop PC
               {
                 hw-address = "a8:a1:59:bc:e4:96";
                 ip-address = "10.0.2.15";
+              }
+              # HomePod Mini
+              {
+                hw-address = "04:99:b9:b6:a1:83";
+                ip-address = "10.0.2.16";
               }
               # Cluster Node 1
               {
