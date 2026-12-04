@@ -111,6 +111,13 @@
                 data = "10.0.2.1";
               }
             ];
+            reservations = [
+              # Onn Kiosk
+              {
+                hw-address = "7c:6c:f0:b1:30:c0";
+                ip-address = "10.0.4.10";
+              }
+            ];
           }
         ];
       };

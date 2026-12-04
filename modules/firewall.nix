@@ -49,6 +49,9 @@
           iifname { "guest", "iot" } tcp dport { 8080, 8880, 8843, 6789 } accept
           iifname { "guest", "iot" } udp dport { 3478, 10001 } accept
 
+          # Onn Kiosk can reach Home Assistant via nginx (HTTPS)
+          iifname "iot" ip saddr 10.0.4.10 tcp dport 443 accept
+
           # WireGuard peers can reach router-hosted services (DNS, nginx, etc.)
           iifname "wg0" accept
 
