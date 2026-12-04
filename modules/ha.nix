@@ -14,6 +14,7 @@ in
       SUBSYSTEM=="usb", ATTR{idVendor}=="0a12", ATTR{idProduct}=="0001", SYMLINK+="ble-csr8510"
     '';
 
+    # Home Assistant container
     virtualisation.oci-containers = {
       backend = "podman";
       containers.homeassistant = {
@@ -33,6 +34,7 @@ in
       };
     };
 
+    # Mosquitto MQTT broker
     services.mosquitto = {
       enable = true;
       listeners = [
@@ -46,9 +48,23 @@ in
       ];
     };
 
+    # Music Assistant
+    services.music-assistant = {
+      enable = true;
+      # https://mynixos.com/nixpkgs/option/services.music-assistant.providers
+      providers = [
+        "airplay"
+        "spotify"
+        "tidal"
+        "ytmusic"
+      ];
+    };
+
+    # Persisted directories
     persistence.extraDirectories = [
       ha-config-dir
       "/var/lib/bluetooth"
+      "/var/lib/private/music-assistant"
     ];
   };
 }
