@@ -2,6 +2,7 @@ let
   domain = "redbarn.casa";
   subdomains = {
     "ha" = "http://127.0.0.1:8123";
+    "ma" = "http://127.0.0.1:8095";
     "netbox" = "http://127.0.0.1:8000";
     "unifi" = "https://127.0.0.1:8443";
   };
