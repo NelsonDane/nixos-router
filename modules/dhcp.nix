@@ -21,6 +21,7 @@
           "lan"
           "guest"
           "iot"
+          "dante"
         ];
 
         valid-lifetime = 4000;
@@ -36,7 +37,7 @@
 
         subnet4 = [
           {
-            id = 1;
+            id = 20;
             subnet = "10.0.2.0/24";
             pools = [ { pool = "10.0.2.100 - 10.0.2.254"; } ];
             option-data = [
@@ -83,7 +84,7 @@
             ];
           }
           {
-            id = 2;
+            id = 30;
             subnet = "10.0.3.0/24";
             pools = [ { pool = "10.0.3.10 - 10.0.3.254"; } ];
             option-data = [
@@ -98,7 +99,7 @@
             ];
           }
           {
-            id = 3;
+            id = 40;
             subnet = "10.0.4.0/24";
             pools = [ { pool = "10.0.4.10 - 10.0.4.254"; } ];
             option-data = [
@@ -116,6 +117,21 @@
               {
                 hw-address = "7c:6c:f0:b1:30:c0";
                 ip-address = "10.0.4.10";
+              }
+            ];
+          }
+          {
+            id = 60;
+            subnet = "10.0.6.0/24";
+            pools = [ { pool = "10.0.6.10 - 10.0.6.254"; } ];
+            option-data = [
+              {
+                name = "routers";
+                data = "10.0.6.1";
+              }
+              {
+                name = "domain-name-servers";
+                data = "10.0.2.1";
               }
             ];
           }

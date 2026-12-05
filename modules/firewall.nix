@@ -19,6 +19,7 @@
       define guest_net = 10.0.3.0/24
       define iot_net = 10.0.4.0/24
       define wg_net = 10.0.5.0/24
+      define dante_net = 10.0.6.0/24
 
       table inet filter {
         chain input {
@@ -39,15 +40,15 @@
           # reach services on the router itself (DNS, SSH, DHCP, etc).
           iifname "lan" accept
 
-          # From guest/IoT, only allow DNS, DHCP and mDNS to the router
-          iifname { "guest", "iot" } tcp dport 53 accept
-          iifname { "guest", "iot" } udp dport 53 accept
-          iifname { "guest", "iot" } udp dport 67 accept
+          # From guest/IoT/dante, only allow DNS, DHCP and mDNS to the router
+          iifname { "guest", "iot", "dante" } tcp dport 53 accept
+          iifname { "guest", "iot", "dante" } udp dport 53 accept
+          iifname { "guest", "iot", "dante" } udp dport 67 accept
           iifname { "guest", "iot" } udp dport 5353 accept
 
           # UniFi controller: guest portal, device discovery, STUN
-          iifname { "guest", "iot" } tcp dport { 8080, 8880, 8843, 6789 } accept
-          iifname { "guest", "iot" } udp dport { 3478, 10001 } accept
+          iifname { "guest", "iot", "dante" } tcp dport { 8080, 8880, 8843, 6789 } accept
+          iifname { "guest", "iot", "dante" } udp dport { 3478, 10001 } accept
 
           # Onn Kiosk can reach Home Assistant via nginx (HTTPS)
           iifname "iot" ip saddr 10.0.4.10 tcp dport 443 accept
@@ -81,6 +82,9 @@
 
           # Let WireGuard clients reach the router network
           iifname "wg0" accept
+
+          # Dante VLAN: internet only, no access to lan/guest/iot
+          iifname "dante" oifname "wan" accept
         }
       }
 
@@ -92,6 +96,7 @@
           ip saddr $lan_net oifname "wan" masquerade
           ip saddr $guest_net oifname "wan" masquerade
           ip saddr $iot_net oifname "wan" masquerade
+          ip saddr $dante_net oifname "wan" masquerade
           ip saddr $wg_net oifname "wan" masquerade
         }
       }
