@@ -1,5 +1,5 @@
 _: {
-  flake.modules.nixos.restic = { config, ... }: {
+  flake.modules.nixos.restic = { config, pkgs, ... }: {
     age.secrets.restic-password = {
       rekeyFile = ../secrets/restic-password.age;
       owner = "root";
@@ -24,11 +24,11 @@ _: {
       # SQLite/MongoDB dirs are captured consistently.
       paths = [ "/restic-snapshot" ];
       backupPrepareCommand = ''
-        btrfs subvolume delete /restic-snapshot 2>/dev/null || true
-        btrfs subvolume snapshot -r /persist /restic-snapshot
+        ${pkgs.btrfs-progs}/bin/btrfs subvolume delete /restic-snapshot 2>/dev/null || true
+        ${pkgs.btrfs-progs}/bin/btrfs subvolume snapshot -r /persist /restic-snapshot
       '';
       backupCleanupCommand = ''
-        btrfs subvolume delete /restic-snapshot 2>/dev/null || true
+        ${pkgs.btrfs-progs}/bin/btrfs subvolume delete /restic-snapshot 2>/dev/null || true
       '';
       timerConfig = {
         OnCalendar = "daily";
