@@ -18,6 +18,7 @@
       config.flake.modules.nixos.netbox
       config.flake.modules.nixos.nginx
       config.flake.modules.nixos.nics
+      config.flake.modules.nixos.restic
       config.flake.modules.nixos.unifi
       config.flake.modules.nixos.users
       config.flake.modules.nixos.wg
