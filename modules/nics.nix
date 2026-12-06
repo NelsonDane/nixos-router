@@ -33,26 +33,26 @@
     };
 
     systemd.network.netdevs = {
-      "30-guest" = {
+      "20-guest" = {
         netdevConfig = {
           Kind = "vlan";
           Name = "guest";
         };
-        vlanConfig.Id = 30;
+        vlanConfig.Id = 20;
       };
-      "40-iot" = {
+      "30-iot" = {
         netdevConfig = {
           Kind = "vlan";
           Name = "iot";
         };
-        vlanConfig.Id = 40;
+        vlanConfig.Id = 30;
       };
-      "60-dante" = {
+      "40-dante" = {
         netdevConfig = {
           Kind = "vlan";
           Name = "dante";
         };
-        vlanConfig.Id = 60;
+        vlanConfig.Id = 40;
       };
     };
 
@@ -75,15 +75,15 @@
           ];
         };
       };
-      "30-guest" = {
+      "20-guest" = {
         matchConfig.Name = "guest";
         networkConfig.Address = "10.0.3.1/24";
       };
-      "40-iot" = {
+      "30-iot" = {
         matchConfig.Name = "iot";
         networkConfig.Address = "10.0.4.1/24";
       };
-      "60-dante" = {
+      "40-dante" = {
         matchConfig.Name = "dante";
         networkConfig.Address = "10.0.6.1/24";
       };
