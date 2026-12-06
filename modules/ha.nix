@@ -55,6 +55,7 @@ in
       providers = [
         "airplay"
         "spotify"
+        "squeezelite"
         "tidal"
         "ytmusic"
       ];
