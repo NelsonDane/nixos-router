@@ -3,6 +3,7 @@ let
   zigbee-dev-id = "/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_a24db1dbf31bef11956aa3d94909ffd0-if00-port0";
   ble-dev-id = "/dev/ble-csr8510";
   ha-config-dir = "/var/lib/home-assistant";
+  ma-config-dir = "/var/lib/music-assistant";
 in
 {
   flake.modules.nixos.ha = {
@@ -14,9 +15,10 @@ in
       SUBSYSTEM=="usb", ATTR{idVendor}=="0a12", ATTR{idProduct}=="0001", SYMLINK+="ble-csr8510"
     '';
 
-    # Home Assistant container
     virtualisation.oci-containers = {
       backend = "podman";
+
+      # Home Assistant container
       containers.homeassistant = {
         volumes = [
           "${ha-config-dir}:/config"
@@ -31,6 +33,14 @@ in
           "--cap-add=NET_ADMIN"
           "--cap-add=NET_RAW"
         ];
+      };
+
+      # Music Assistant container
+      containers.musicassistant = {
+        image = "ghcr.io/music-assistant/server:stable";
+        volumes = [ "${ma-config-dir}:/data" ];
+        environment.TZ = "America/New_York";
+        extraOptions = [ "--network=host" ];
       };
     };
 
@@ -48,24 +58,11 @@ in
       ];
     };
 
-    # Music Assistant
-    services.music-assistant = {
-      enable = true;
-      # https://mynixos.com/nixpkgs/option/services.music-assistant.providers
-      providers = [
-        "airplay"
-        "spotify"
-        "squeezelite"
-        "tidal"
-        "ytmusic"
-      ];
-    };
-
     # Persisted directories
     persistence.extraDirectories = [
       ha-config-dir
       "/var/lib/bluetooth"
-      "/var/lib/private/music-assistant"
+      ma-config-dir
     ];
   };
 }
