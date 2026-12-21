@@ -7,11 +7,15 @@
       allowInterfaces = [
         "lan"
         "iot"
+        "dante"
       ];
       denyInterfaces = [
         "wan"
         "guest"
       ];
     };
+
+    # systemd-resolved's own mDNS responder conflicts with Avahi
+    services.resolved.settings.Resolve.MulticastDNS = false;
   };
 }

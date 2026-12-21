@@ -44,7 +44,7 @@
           iifname { "guest", "iot", "dante" } tcp dport 53 accept
           iifname { "guest", "iot", "dante" } udp dport 53 accept
           iifname { "guest", "iot", "dante" } udp dport 67 accept
-          iifname { "guest", "iot" } udp dport 5353 accept
+          iifname { "guest", "iot", "dante" } udp dport 5353 accept
 
           # UniFi controller: guest portal, device discovery, STUN
           iifname { "guest", "iot", "dante" } tcp dport { 8080, 8880, 8843, 6789 } accept
