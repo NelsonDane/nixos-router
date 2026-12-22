@@ -1,144 +1,94 @@
 {
-  flake.modules.nixos.dhcp = { lib, ... }: {
-    # https://casualcompute.com/posts/creating-a-basic-router-using-nixos/#implementing-dhcp
-    systemd.services.kea-dhcp4-server.serviceConfig = {
-      Restart = lib.mkForce "always";
-      RestartSec = lib.mkForce "15s";
-      DynamicUser = lib.mkForce false;
-    };
-
-    # https://kea.readthedocs.io/en/stable/arm/dhcp4-srv.html
-    services.kea.dhcp4 = {
+  flake.modules.nixos.dhcp = {
+    services.dnsmasq = {
       enable = true;
-      settings = {
-        # Expose a unix control socket so kea-exporter can read stats/pools
-        control-socket = {
-          socket-type = "unix";
-          socket-name = "/run/kea/kea-dhcp4.socket";
-        };
+      # Prevent dnsmasq from also binding 127.0.0.8, which Unbound already owns.
+      resolveLocalQueries = false;
 
-        interfaces-config.interfaces = [
+      settings = {
+        interface = [
           "lan"
           "guest"
           "iot"
           "dante"
         ];
+        # dnsmasq silently adds "lo" to the interface list above; "lo" also
+        # carries 127.0.0.8 (dns.nix), which Unbound already binds.
+        except-interface = [ "lo" ];
+        # Without this, dnsmasq binds the wildcard address regardless of
+        # interface/except-interface, which would still collide with Unbound.
+        bind-interfaces = true;
 
-        valid-lifetime = 4000;
-        renew-timer = 1000;
-        rebind-timer = 2000;
+        # Don't forward unqualified names, and never answer with RFC1918
+        # addresses for public names (the usual DNS-rebinding mitigation).
+        domain-needed = true;
+        bogus-priv = true;
 
-        lease-database = {
-          type = "memfile";
-          persist = true;
-          name = "/var/lib/kea/dhcp4.leases";
-          lfc-interval = 3600;
-        };
+        # Local devices resolve as <hostname>.local
+        domain = "local";
+        expand-hosts = true;
+        local = "/local/";
 
-        subnet4 = [
-          {
-            id = 20;
-            subnet = "10.0.2.0/24";
-            pools = [ { pool = "10.0.2.100 - 10.0.2.254"; } ];
-            option-data = [
-              {
-                name = "routers";
-                data = "10.0.2.1";
-              }
-              {
-                name = "domain-name-servers";
-                data = "10.0.2.1";
-              }
-            ];
-            reservations = [
-              # Desktop PC
-              {
-                hw-address = "a8:a1:59:bc:e4:96";
-                ip-address = "10.0.2.15";
-              }
-              # HomePod Mini
-              {
-                hw-address = "04:99:b9:b6:a1:83";
-                ip-address = "10.0.2.16";
-              }
-              # Cluster Node 1
-              {
-                hw-address = "e0:70:ea:cd:a6:2c";
-                ip-address = "10.0.2.51";
-              }
-              # Cluster Node 2
-              {
-                hw-address = "e0:70:ea:cd:a9:38";
-                ip-address = "10.0.2.52";
-              }
-              # Cluster Node 3
-              {
-                hw-address = "e0:70:ea:a5:e8:bc";
-                ip-address = "10.0.2.53";
-              }
-              # Cluster Node 4
-              {
-                hw-address = "bc:e9:2f:88:e2:39";
-                ip-address = "10.0.2.54";
-              }
-            ];
-          }
-          {
-            id = 30;
-            subnet = "10.0.3.0/24";
-            pools = [ { pool = "10.0.3.10 - 10.0.3.254"; } ];
-            option-data = [
-              {
-                name = "routers";
-                data = "10.0.3.1";
-              }
-              {
-                name = "domain-name-servers";
-                data = "10.0.2.1";
-              }
-            ];
-          }
-          {
-            id = 40;
-            subnet = "10.0.4.0/24";
-            pools = [ { pool = "10.0.4.10 - 10.0.4.254"; } ];
-            option-data = [
-              {
-                name = "routers";
-                data = "10.0.4.1";
-              }
-              {
-                name = "domain-name-servers";
-                data = "10.0.2.1";
-              }
-            ];
-            reservations = [
-              # Onn Kiosk
-              {
-                hw-address = "7c:6c:f0:b1:30:c0";
-                ip-address = "10.0.4.10";
-              }
-            ];
-          }
-          {
-            id = 60;
-            subnet = "10.0.6.0/24";
-            pools = [ { pool = "10.0.6.10 - 10.0.6.254"; } ];
-            option-data = [
-              {
-                name = "routers";
-                data = "10.0.6.1";
-              }
-              {
-                name = "domain-name-servers";
-                data = "10.0.2.1";
-              }
-            ];
-          }
+        # Forward anything else to Unbound; don't read /etc/resolv.conf.
+        no-resolv = true;
+        server = [ "127.0.0.8" ];
+        cache-size = 1000;
+
+        dhcp-range = [
+          "set:lan,10.0.2.100,10.0.2.254,24h"
+          "set:guest,10.0.3.10,10.0.3.254,24h"
+          "set:iot,10.0.4.10,10.0.4.254,24h"
+          "set:dante,10.0.6.10,10.0.6.254,24h"
+        ];
+
+        dhcp-option = [
+          # Each VLAN's own interface address is its gateway
+          "tag:lan,option:router,10.0.2.1"
+          "tag:guest,option:router,10.0.3.1"
+          "tag:iot,option:router,10.0.4.1"
+          "tag:dante,option:router,10.0.6.1"
+          # Router's lan address is the DNS server for everyone
+          "option:dns-server,10.0.2.1"
+        ];
+
+        dhcp-host = [
+          # Nelson's Desktop PC
+          "a8:a1:59:bc:e4:96,10.0.2.15"
+          # Nelson's HomePod Mini
+          "04:99:b9:b6:a1:83,10.0.2.16"
+          # Cluster Node 1
+          "e0:70:ea:cd:a6:2c,10.0.2.51"
+          # Cluster Node 2
+          "e0:70:ea:cd:a9:38,10.0.2.52"
+          # Cluster Node 3
+          "e0:70:ea:a5:e8:bc,10.0.2.53"
+          # Cluster Node 4
+          "bc:e9:2f:88:e2:39,10.0.2.54"
+          # Onn Kiosk
+          "7c:6c:f0:b1:30:c0,10.0.4.10"
+        ];
+
+        # Split-horizon: resolve locally-served subdomains to the router
+        # instead of reaching out to the public records (Oracle jumphost).
+        address = [
+          "/ha.redbarn.casa/10.0.2.1"
+          "/ma.redbarn.casa/10.0.2.1"
+          "/netbox.redbarn.casa/10.0.2.1"
+          "/unifi.redbarn.casa/10.0.2.1"
+          # Forward to cluster
+          "/nelsondane.com/10.0.2.50"
+          "/cluster.nelsondane.com/10.0.2.50"
         ];
       };
     };
 
-    persistence.extraDirectories = [ "/var/lib/kea" ];
+    # Retry bind on 10.0.2.1:53 until the LAN address exists at boot
+    # instead of hitting the start limit and staying down.
+    systemd.services.dnsmasq = {
+      serviceConfig.RestartSec = "10";
+      unitConfig.StartLimitIntervalSec = 0;
+    };
+
+    persistence.extraDirectories = [ "/var/lib/dnsmasq" ];
   };
 }
