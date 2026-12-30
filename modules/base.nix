@@ -37,6 +37,7 @@ _: {
     time.timeZone = "America/New_York";
 
     environment.systemPackages = with pkgs; [
+      dnsutils
       ethtool
       iperf3
       tcpdump
