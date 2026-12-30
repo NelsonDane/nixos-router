@@ -10,6 +10,9 @@
     networking.useNetworkd = true;
     systemd.network.enable = true;
 
+    # Resolve through dnsmasq
+    networking.nameservers = [ "10.0.2.1" ];
+
     # Wait for all interfaces online before starting services
     systemd.network.wait-online = {
       anyInterface = false;
@@ -63,6 +66,8 @@
         # Without this, networkd-wait-online considers "wan" online as
         # soon as it gets a link-local IPv6 address instead of an actual IPv4 lease.
         linkConfig.RequiredFamilyForOnline = "ipv4";
+        # Don't use the ISP's DNS servers
+        dhcpV4Config.UseDNS = false;
       };
       "10-lan" = {
         matchConfig.Name = "lan";
